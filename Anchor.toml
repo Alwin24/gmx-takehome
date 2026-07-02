@@ -1,0 +1,195 @@
+[toolchain]
+anchor_version = "0.31.1"
+solana_version = "2.1.21"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+# Lib names must be used here, otherwise they will not be recognized by the Anchor CLI.
+gmsol_store = "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo"
+gmsol_treasury = "GTuvYD5SxkTq4FLG6JV1FQ5dkczr1AfgDcBHaFsBdtBg"
+gmsol_timelock = "TimeBQ7gQyWyQMD3bTteAdy7hTVDNWSwELdSVZHfSXL"
+gmsol_mock_chainlink_verifier = "4nMxSRfeW7W2zFbN8FJ4YDvuTzEzCo1e6GzJxJLnDUoZ"
+gmsol_callback = "9JtQ9fBS91b2YxmHXNeGE8ipQYhLd2DRGGZSV8SPTJGw"
+gmsol_competition = "2AxuNr6euZPKQbTwNsLBjzFTZFAevA85F4PW9m9Dv8pc"
+gmsol_liquidity_provider = "LPMWczEVgXyQ3979XaqqEttanCXmYGvtJqPVtw1PvC8"
+gmsol_gt_incentive = "6iMXVSjiBf75ce9QaUVRnpsUikW8SZm8EaPVGDPfsCso"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "sleep 10 && cargo test --test anchor --features anchor-test -- $GMSOL_TEST $EXTRA_CARGO_ARGS"
+
+[test]
+startup_wait = 15000
+shutdown_wait = 2000
+upgradeable = true
+
+[[test.genesis]]
+address = "HEvSKofvBgfaexv23kMabbYqxasxU3mQ4ibBMEmJWHny"
+program = "external-programs/chainlink-store.so"
+
+[[test.genesis]]
+address = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+program = "external-programs/pyth-receiver.so"
+
+[[test.genesis]]
+address = "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT"
+program = "external-programs/pyth-push-oracle.so"
+
+[[test.genesis]]
+address = "HDwcJBJXjL9FpJ7UBsYBtaDjsBUhuLCUYoz3zr8SWWaQ"
+program = "external-programs/wormhole.so"
+
+[test.validator]
+bind_address = "127.0.0.1"
+url = "https://devnet.helius-rpc.com/?api-key=0c5be7f9-8e84-4159-9bdf-5d818a5243a7"
+ledger = ".anchor/test-ledger"
+rpc_port = 8899
+# Deactivate `increase_tx_account_lock_limit` so the local validator uses the
+# mainnet 64-account-lock cap (test-validators otherwise activate it -> 128).
+# Required for `glv_market_limit.rs` to reproduce the real ~12-market GLV wall.
+deactivate_feature = ["9LZdXeKGeBV6hRLdxS1rHbHoEUsKqesCC2ZAPTPKJAbK"]
+
+# Chainlink Verifier Program
+[[test.validator.clone]]
+address = "Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c"
+
+# Chainlink Verifier Account
+[[test.validator.clone]]
+address = "HJR45sRiFdGncL69HVzRK4HLS2SXcVW3KeTPkp2aFmWC"
+
+# Chainlink Access Controller Account
+[[test.validator.clone]]
+address = "2k3DsgwBoqrnvXKVvd7jX7aptNxdcRBdcd5HkYsGgbrb"
+
+# # Chainlink Data Streams Config Account for ETH.
+# [[test.validator.clone]]
+# address = "6LozY6XRzHCG8ordYbA3o8a7WhXWbBcdeqpde98DeMJA"
+
+# # Chainlink Data Streams Config Account for USDC.
+# [[test.validator.clone]]
+# address = "B7uYzGctUxQhNKhmKEkQVq4w7Bh5qizHQECqWb87SbFe"
+
+# Token Metadata Program.
+[[test.validator.clone]]
+address = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+
+# WBTC Token Mint
+[[test.validator.clone]]
+address = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh"
+
+# Pyth receiver program
+[[test.validator.clone]]
+address = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ"
+
+# BTC Data Feed (Pyth)
+[[test.validator.clone]]
+address = "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo"
+
+# SOL Data Feed (Pyth)
+[[test.validator.clone]]
+address = "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+
+# USDC Data Feed (Pyth)
+[[test.validator.clone]]
+address = "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX"
+
+# --- Extra Pyth push feeds for the GLV market-count limit test (glv_market_limit.rs). ---
+# These are sponsored `PriceUpdateV2` accounts, each PDA([shard=0, feed_id], pythWSns...push_oracle),
+# so their addresses are deterministic and can be placed in an ALT (unlike pull-oracle keypairs).
+
+# ETH Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC"
+
+# BNB Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "A3qp5QG9xGeJR1gexbW9b9eMMsMDLzx3rhud9SnNhwb4"
+
+# XRP Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "Ae3LGcV5Wt5Z11xvhxSX1h65uNyjuX4qYFFbgifLx5eX"
+
+# ADA Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "EWJioo2ZMLRbgUaPpj34aNpNX7HGXTmXsCKtpMUskY9t"
+
+# DOGE Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "681QkKLoAQrB5h23Ewq9c8rjM19RBuzqwXZf2RPr9Pyw"
+
+# AVAX Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "HUBqpBf3aGJdVQndFHmMUd1eMcixt7S4swYPCx8A93K1"
+
+# DOT Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "fGScMgu2Hb5re5iqEJWgq4VqJMrBRvrrB7bsPdzhSZK"
+
+# LINK Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "7bWHpGtb2j3jqbpA5gFctdmgZELubiZDBxmt1pEzkBHR"
+
+# LTC Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "2ciNmEPiMDgW6kTzHm3BDyX5qsvFTLyLk278RHSmfdt4"
+
+# BCH Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "C7bQTHZDPG7R9efbxTdEgoipnrDFvc4EoVX9Sjxwqmjd"
+
+# ATOM Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "4Kq7ApLLSSztfg3Nf9LQFboTi347VhS3bMx5r6F1ku5P"
+
+# UNI Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "By6KRq5KjvEmsjumNGBXQWyedaV3sAq89yjiFm6Poy3k"
+
+# ETC Data Feed (Pyth push)
+[[test.validator.clone]]
+address = "5Ua37mfwfnQ7vee3VSzsRp7WprQSJJBxyub8HJ9g3BEk"
+
+# Wormhole Guardian Set account (index = 0)
+[[test.validator.clone]]
+address = "C7RmcKdjeFscYSyekkmCjvHcnBQd7qJDkeB9RmRtuB3L"
+
+# Wormhole Guardian Set account (index = 1)
+[[test.validator.clone]]
+address = "8d9szTd157GKCLcxBqiLUgB7mek3v65rbsy2ErRyjwQ5"
+
+# Wormhole Guardian Set account (index = 2)
+[[test.validator.clone]]
+address = "izDSKeLVBe4fT3HawjGfnwbMwUQSw1LLoFG9QvZ9Asz"
+
+# Wormhole Guardian Set account (index = 3)
+[[test.validator.clone]]
+address = "D2JSt6eTTzsmmap3HtCmcQCM3gBcsz6EiB36zYWNRN3k"
+
+# Wormhole Guardian Set account (index = 4)
+[[test.validator.clone]]
+address = "5gxPdahvSzcKySxXxPuRXZZ9s6h8hZ88XDVKavWpaQGn"
+
+# Wormhole Guardian Set account (index = 5)
+[[test.validator.clone]]
+address = "HTczusLJSAhMJKYrxLjSUUyW7YDsBuyfBG8Tj1KJsgni"
+
+# Wormhole Guardian Set account (index = 6)
+[[test.validator.clone]]
+address = "HstYgN21fgNmutTVXjBw54n4ryvP3WrCFbMAjnbdbTzf"
+
+# Wormhole Guardian Set account (index = 7)
+[[test.validator.clone]]
+address = "6GaHgiaQg9Pg346xHq9m7vQ9rJtnH83gQKqJoiAxQa7D"
+
+# Pyth Config account
+[[test.validator.clone]]
+address = "DaWUKXCyXsnzcvLUyeJRWou8KTn7XtadgTsdhJ6RHS7b"
